@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Product Catalog</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 24px; }
+    h1 { color: #222; }
+    #products { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); }
+    .card { border: 1px solid #ddd; padding: 12px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .instock { color: green; font-weight: bold; }
+    .outstock { color: red; font-weight: bold; }
+    button { padding: 8px 12px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h1>Product Catalog</h1>
+  <p>
+    <button id="loadBtn">Load All Products</button>
+    <button id="loadInstock">Load In-Stock Only</button>
+    <button id="loadCats">Load Categories (console)</button>
+  </p>
+
+  <div id="products">
+    <!-- products will be injected here -->
+  </div>
+
+  <script>
+    const productsContainer = document.getElementById('products');
+    const loadBtn = document.getElementById('loadBtn');
+    const loadInstock = document.getElementById('loadInstock');
+    const loadCats = document.getElementById('loadCats');
+
+    // Helper to render list of product objects
+    function renderProducts(list) {
+      productsContainer.innerHTML = '';
+      if (!list || list.length === 0) {
+        productsContainer.innerHTML = '<p>No products to display.</p>';
+        return;
+      }
+      list.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <h3>${p.name}</h3>
+          <p><strong>Category:</strong> ${p.category}</p>
+          <p><strong>Price:</strong> ₹${p.price}</p>
+          <p><strong>Stock:</strong> <span class="${p.inStock ? 'instock' : 'outstock'}">${p.inStock ? 'In Stock' : 'Out of Stock'}</span></p>
+        `;
+        productsContainer.appendChild(div);
+      });
+    }
+
+    // Fetch all products
+    loadBtn.addEventListener('click', async () => {
+      try {
+        const res = await fetch('/products');
+        const data = await res.json();
+        renderProducts(data);
+      } catch (err) {
+        console.error(err);
+        productsContainer.innerHTML = '<p>Error loading products.</p>';
+      }
+    });
+
+    // Fetch in-stock
+    loadInstock.addEventListener('click', async () => {
+      try {
+        const res = await fetch('/products/instock');
+        const data = await res.json();
+        renderProducts(data);
+      } catch (err) {
+        console.error(err);
+        productsContainer.innerHTML = '<p>Error loading in-stock products.</p>';
+      }
+    });
+
+    // Fetch categories and log to console (also alert)
+    loadCats.addEventListener('click', async () => {
+      try {
+        const res = await fetch('/products/categories');
+        const data = await res.json();
+        console.log('Categories:', data.categories);
+        alert('Categories: ' + data.categories.join(', '));
+      } catch (err) {
+        console.error(err);
+        alert('Error loading categories');
+      }
+    });
+  </script>
+</body>
+</html>
